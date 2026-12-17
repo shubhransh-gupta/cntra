@@ -186,13 +186,119 @@ class NetworkClient {
   constructor(engine) {
     this.engine = engine;
     this.ws = null;
+    this.peer = null;
+    this.conn = null;
     this.roomCode = null;
     this.playerId = 1;
     this.ui = null;
+    this.useP2P = !['localhost', '127.0.0.1'].includes(location.hostname) && typeof window.Peer === 'function';
   }
 
   attachUI(ui) {
     this.ui = ui;
+  }
+
+  _handleSyncPayload(p) {
+    if (!p) return;
+    if (p.kind === 'start_level' && this.playerId === 2) {
+      this.ui?.hideAllScreens();
+      this.ui?.setHudVisible(true);
+      this.engine.startLevel(p.levelId);
+    } else if (p.kind === 'state' && this.playerId === 2) {
+      this.engine.applySyncState(p.state);
+    } else if (p.kind === 'input' && this.playerId === 1) {
+      this.engine.setRemoteInput(p.input);
+    }
+  }
+
+  _handlePeerDisconnect() {
+    this.ui?.setRoomStatus('Wingman disconnected from tactical link.', true);
+    if (this.engine.state === 'playing' || this.engine.state === 'paused') {
+      this.engine.stop();
+      this.ui?.setHudVisible(false);
+      this.ui?.showScreen('menu-screen');
+    }
+  }
+
+  _genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  _cleanupPeer() {
+    try { this.conn?.close(); } catch {}
+    try { this.peer?.destroy(); } catch {}
+    this.conn = null;
+    this.peer = null;
+  }
+
+  _createRoomP2P() {
+    this._cleanupPeer();
+    const code = this._genCode();
+    const peerId = `cntra-vanguard-${code}`;
+    this.ui?.setRoomStatus('Establishing WebRTC tactical link...');
+
+    this.peer = new window.Peer(peerId);
+    this.peer.on('open', () => {
+      this.roomCode = code;
+      this.playerId = 1;
+      this.engine.localPlayerId = 1;
+      this.ui?.setRoomStatus(`ROOM ${code} CREATED (P2P) — Share code with Wingman. Waiting for P2...`);
+    });
+
+    this.peer.on('connection', (conn) => {
+      this.conn = conn;
+      conn.on('open', () => {
+        this.ui?.setRoomStatus(`P2 LINKED IN ROOM ${this.roomCode}! Opening Holo-Map...`);
+        setTimeout(() => {
+          this.ui?._updateModeBadge();
+          this.ui?.showScreen('campaign-screen');
+        }, 500);
+      });
+      conn.on('data', (msg) => {
+        if (msg?.type === 'sync') this._handleSyncPayload(msg.payload);
+      });
+      conn.on('close', () => this._handlePeerDisconnect());
+    });
+
+    this.peer.on('error', (err) => {
+      this.ui?.setRoomStatus(`P2P link error: ${err?.type || err?.message || 'retry'}`, true);
+    });
+  }
+
+  _joinRoomP2P(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) {
+      this.ui?.setRoomStatus('Enter a 4-character Room Code.', true);
+      return;
+    }
+    this._cleanupPeer();
+    this.ui?.setRoomStatus(`Connecting to ROOM ${code} via WebRTC...`);
+
+    this.peer = new window.Peer();
+    this.peer.on('open', () => {
+      const conn = this.peer.connect(`cntra-vanguard-${code}`, { reliable: true });
+      this.conn = conn;
+      conn.on('open', () => {
+        this.roomCode = code;
+        this.playerId = 2;
+        this.engine.localPlayerId = 2;
+        this.ui?.setRoomStatus(`CONNECTED TO ROOM ${code} AS P2! Waiting for Host to deploy...`);
+      });
+      conn.on('data', (msg) => {
+        if (msg?.type === 'sync') this._handleSyncPayload(msg.payload);
+      });
+      conn.on('close', () => this._handlePeerDisconnect());
+      conn.on('error', () => {
+        this.ui?.setRoomStatus(`Could not reach ROOM ${code}.`, true);
+      });
+    });
+
+    this.peer.on('error', (err) => {
+      this.ui?.setRoomStatus(`Room ${code} not found or unreachable (${err?.type || 'error'}).`, true);
+    });
   }
 
   _ensureSocket(onOpen) {
@@ -240,23 +346,9 @@ class NetworkClient {
       } else if (msg.type === 'room_error') {
         this.ui?.setRoomStatus(msg.message || 'Room error.', true);
       } else if (msg.type === 'peer_left') {
-        this.ui?.setRoomStatus('Wingman disconnected from tactical relay.', true);
-        if (this.engine.state === 'playing' || this.engine.state === 'paused') {
-          this.engine.stop();
-          this.ui?.setHudVisible(false);
-          this.ui?.showScreen('menu-screen');
-        }
+        this._handlePeerDisconnect();
       } else if (msg.type === 'sync' && msg.payload) {
-        const p = msg.payload;
-        if (p.kind === 'start_level' && this.playerId === 2) {
-          this.ui?.hideAllScreens();
-          this.ui?.setHudVisible(true);
-          this.engine.startLevel(p.levelId);
-        } else if (p.kind === 'state' && this.playerId === 2) {
-          this.engine.applySyncState(p.state);
-        } else if (p.kind === 'input' && this.playerId === 1) {
-          this.engine.setRemoteInput(p.input);
-        }
+        this._handleSyncPayload(msg.payload);
       }
     });
 
@@ -268,18 +360,32 @@ class NetworkClient {
   }
 
   _send(obj) {
+    if (this.useP2P) {
+      if (this.conn && this.conn.open) {
+        this.conn.send(obj);
+      }
+      return;
+    }
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(obj));
     }
   }
 
   createRoom() {
+    if (this.useP2P) {
+      this._createRoomP2P();
+      return;
+    }
     this._ensureSocket(() => {
       this._send({ type: 'create_room' });
     });
   }
 
   joinRoom(code) {
+    if (this.useP2P) {
+      this._joinRoomP2P(code);
+      return;
+    }
     this._ensureSocket(() => {
       this._send({ type: 'join_room', code });
     });
