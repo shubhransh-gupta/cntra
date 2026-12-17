@@ -1,0 +1,13 @@
+{
+  "name": "contra-vanguard",
+  "version": "1.0.0",
+  "description": "Contra: Vanguard — 2-Player Tactical Cyber-Military Co-op Action",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

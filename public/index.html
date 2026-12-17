@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTRA: VANGUARD — Operation Galuga 2633 AD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Primary 1280x720 Scaled Game Canvas -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- Subtle Tactical Scanlines & Vignette -->
+    <div id="scanline-overlay" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         1. MAIN MENU & MODE SELECTOR (Authentic Contra Title)
+    ========================================================== -->
+    <section id="menu-screen" class="screen active">
+      <!-- Atmospheric Jungle / Warzone SVG Backdrop -->
+      <div class="menu-warzone-bg" aria-hidden="true">
+        <svg class="warzone-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="skyWar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090d18" />
+              <stop offset="45%" stop-color="#1b1424" />
+              <stop offset="78%" stop-color="#3b161e" />
+              <stop offset="100%" stop-color="#0c0a10" />
+            </linearGradient>
+            <radialGradient id="fireGlow" cx="50%" cy="72%" r="45%">
+              <stop offset="0%" stop-color="#ff6a1a" stop-opacity="0.45" />
+              <stop offset="55%" stop-color="#b91c1c" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1280" height="720" fill="url(#skyWar)" />
+          <rect width="1280" height="720" fill="url(#fireGlow)" />
+          <!-- Distant Citadel & Mountain Ridge -->
+          <polygon points="0,540 160,410 310,480 490,340 620,430 780,310 920,420 1090,360 1280,470 1280,720 0,720" fill="#120f18" />
+          <!-- Red Falcon Fortress Silhouette -->
+          <path d="M560,390 L585,300 L615,300 L625,260 L655,260 L665,300 L695,300 L720,390 Z" fill="#1b111a" />
+          <circle cx="640" cy="315" r="9" fill="#ff2a3c" opacity="0.85" />
+          <!-- Searchlights -->
+          <polygon points="240,560 410,120 470,120" fill="#ffd166" opacity="0.05" />
+          <polygon points="1040,560 810,100 870,100" fill="#ff4d6d" opacity="0.05" />
+          <!-- Jungle Palm & Fern Silhouettes -->
+          <path d="M0,720 L0,430 Q65,455 120,520 Q180,475 245,540 Q320,520 390,620 L390,720 Z" fill="#07090e" />
+          <path d="M1280,720 L1280,420 Q1200,455 1135,530 Q1065,480 990,560 Q920,545 860,640 L860,720 Z" fill="#07090e" />
+          <!-- Palm Fronds Left -->
+          <path d="M70,480 Q20,390 -20,380 Q40,420 80,480 Z" fill="#06080c" />
+          <path d="M75,480 Q110,365 175,355 Q115,405 85,480 Z" fill="#06080c" />
+          <path d="M75,480 Q165,425 225,445 Q150,455 85,485 Z" fill="#06080c" />
+          <!-- Palm Fronds Right -->
+          <path d="M1210,470 Q1260,375 1300,365 Q1245,415 1200,475 Z" fill="#06080c" />
+          <path d="M1205,470 Q1160,360 1095,350 Q1155,400 1195,475 Z" fill="#06080c" />
+          <path d="M1205,470 Q1115,420 1055,440 Q1130,450 1195,478 Z" fill="#06080c" />
+        </svg>
+      </div>
+
+      <div class="menu-container">
+        <header class="menu-header">
+          <div class="mission-badge">
+            <span class="falcon-emblem-mini" aria-hidden="true">★</span>
+            <span>EARTH MARINE CORPS // OPERATION GALUGA // 2633 AD</span>
+          </div>
+
+          <!-- Iconic Metallic-Chrome & Crimson-Gold CONTRA Logo -->
+          <div class="contra-logo-lockup">
+            <h1 class="game-logo" aria-label="CONTRA: VANGUARD">
+              <span class="logo-contra" data-text="CONTRA">CONTRA</span>
+            </h1>
+            <div class="logo-subbar">
+              <span class="subbar-wing"></span>
+              <span class="logo-vanguard">VANGUARD</span>
+              <span class="subbar-divider">//</span>
+              <span class="logo-year">GALUGA 2633</span>
+              <span class="subbar-wing"></span>
+            </div>
+          </div>
+
+          <p class="game-tagline">
+            RED FALCON BIO-MECHANICAL INVASION — DEPLOY BILL RIZER &amp; LANCE BEAN
+          </p>
+        </header>
+
+        <!-- Classic Arcade-Modern Mode Selector -->
+        <div id="mode-selector" class="mode-grid">
+          <button id="btn-mode-solo" class="tactical-card mode-card mode-solo" data-mode="solo_ai">
+            <div class="card-top-bar">
+              <span class="card-tag">1P + AI WINGMAN</span>
+              <span class="card-num">01</span>
+            </div>
+            <h2 class="card-title">1P + AI VANGUARD</h2>
+            <p class="card-desc">
+              Command Bill Rizer with an autonomous AI Lance Bean providing flank fire &amp; field revives.
+            </p>
+            <div class="card-footer">
+              <span class="p1-chip">BILL (P1)</span>
+              <span class="ai-chip">AI LANCE</span>
+            </div>
+          </button>
+
+          <button id="btn-mode-local" class="tactical-card mode-card mode-local" data-mode="local">
+            <div class="card-top-bar">
+              <span class="card-tag">2P LOCAL CO-OP</span>
+              <span class="card-num">02</span>
+            </div>
+            <h2 class="card-title">2P SAME SCREEN</h2>
+            <p class="card-desc">
+              Classic couch co-op for two players. Dual keyboard or gamepad support with shared dynamic camera.
+            </p>
+            <div class="card-footer">
+              <span class="p1-chip">P1 BILL</span>
+              <span class="p2-chip">P2 LANCE</span>
+            </div>
+          </button>
+
+          <button id="btn-mode-online" class="tactical-card mode-card mode-online" data-mode="online">
+            <div class="card-top-bar">
+              <span class="card-tag">2P ONLINE CO-OP</span>
+              <span class="card-num">03</span>
+            </div>
+            <h2 class="card-title">2P ROOM RELAY</h2>
+            <p class="card-desc">
+              Deploy with a wingman online using a 4-character tactical room code over WebSocket relay.
+            </p>
+            <div class="card-footer">
+              <span class="net-chip">WS RELAY // 2P NETPLAY</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Online Co-op Room Lobby (hidden until Online mode selected) -->
+        <div id="online-lobby" class="tactical-panel online-lobby hidden">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">TACTICAL UPLINK</span>
+              <h3>2P ONLINE CO-OP LOBBY</h3>
+            </div>
+            <button id="btn-online-back" class="btn-ghost btn-sm">BACK</button>
+          </div>
+
+          <div class="online-actions">
+            <div class="online-col">
+              <p class="col-label">HOST OPERATION</p>
+              <button id="btn-create-room" class="btn-primary">CREATE ROOM CODE</button>
+            </div>
+
+            <div class="online-divider">OR</div>
+
+            <div class="online-col">
+              <p class="col-label">JOIN OPERATION</p>
+              <div class="join-row">
+                <input
+                  id="input-room-code"
+                  type="text"
+                  maxlength="4"
+                  placeholder="CODE"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="btn-join-room" class="btn-secondary">JOIN ROOM</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="room-status" class="room-status">
+            Select CREATE ROOM or enter a 4-character room code to link units.
+          </div>
+        </div>
+
+        <!-- Secondary Menu Actions -->
+        <footer class="menu-footer">
+          <button id="btn-campaign-map" class="btn-outline">
+            GALUGA ISLAND CAMPAIGN MAP
+          </button>
+          <button id="btn-menu-settings" class="btn-outline">
+            SETTINGS &amp; CONTROLS
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. GALUGA ARCHIPELAGO ILLUSTRATED ISLAND MAP
+    ========================================================== -->
+    <section id="campaign-screen" class="screen">
+      <div class="campaign-shell">
+        <header class="campaign-header">
+          <div>
+            <div class="mission-badge">
+              <span class="falcon-emblem-mini" aria-hidden="true">★</span>
+              <span>GALUGA ARCHIPELAGO // 10-STAGE ASSAULT ROUTE</span>
+            </div>
+            <h2 class="screen-title">GALUGA ISLAND TACTICAL MAP</h2>
+          </div>
+
+          <div class="campaign-controls">
+            <span id="campaign-mode-badge" class="mode-pill">MODE: 2P LOCAL</span>
+            <label class="toggle-chip" for="toggle-unlock-all">
+              <input id="toggle-unlock-all" type="checkbox" />
+              <span>UNLOCK ALL STAGES</span>
+            </label>
+            <button id="btn-campaign-back" class="btn-ghost">MAIN MENU</button>
+          </div>
+        </header>
+
+        <!-- Illustrated SVG Galuga Island Map + Overlay Stage Pins -->
+        <div id="galuga-map-container" class="galuga-map-container">
+          <svg class="galuga-map-svg" viewBox="0 0 1100 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <radialGradient id="oceanGrad" cx="50%" cy="48%" r="65%">
+                <stop offset="0%" stop-color="#0d2638" />
+                <stop offset="65%" stop-color="#081624" />
+                <stop offset="100%" stop-color="#040b14" />
+              </radialGradient>
+              <linearGradient id="landJungle" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2c4f2d" />
+                <stop offset="55%" stop-color="#1e3824" />
+                <stop offset="100%" stop-color="#16271d" />
+              </linearGradient>
+              <linearGradient id="landSnow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9db5c9" />
+                <stop offset="100%" stop-color="#4e697d" />
+              </linearGradient>
+              <linearGradient id="landVolcano" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c2026" />
+                <stop offset="100%" stop-color="#1e1116" />
+              </linearGradient>
+              <radialGradient id="lavaCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffdd55" />
+                <stop offset="45%" stop-color="#ff3b30" />
+                <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0" />
+              </radialGradient>
+              <filter id="coastGlow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#38bdf8" flood-opacity="0.35" />
+              </filter>
+            </defs>
+
+            <!-- Ocean Background -->
+            <rect width="1100" height="540" fill="url(#oceanGrad)" />
+
+            <!-- Nautical / Radar Grid -->
+            <g stroke="rgba(56, 189, 248, 0.1)" stroke-width="1">
+              <line x1="0" y1="90" x2="1100" y2="90" />
+              <line x1="0" y1="180" x2="1100" y2="180" />
+              <line x1="0" y1="270" x2="1100" y2="270" />
+              <line x1="0" y1="360" x2="1100" y2="360" />
+              <line x1="0" y1="450" x2="1100" y2="450" />
+              <line x1="180" y1="0" x2="180" y2="540" />
+              <line x1="360" y1="0" x2="360" y2="540" />
+              <line x1="540" y1="0" x2="540" y2="540" />
+              <line x1="720" y1="0" x2="720" y2="540" />
+              <line x1="900" y1="0" x2="900" y2="540" />
+            </g>
+
+            <!-- Radar Rings -->
+            <circle cx="550" cy="270" r="140" fill="none" stroke="rgba(255, 193, 7, 0.08)" stroke-dasharray="6 6" />
+            <circle cx="550" cy="270" r="245" fill="none" stroke="rgba(56, 189, 248, 0.08)" stroke-dasharray="4 8" />
+
+            <!-- Shallow Coastal Shelf -->
+            <path
+              d="M95,435 Q70,360 120,285 Q175,210 265,195 Q340,115 470,115 Q585,70 705,115 Q825,105 925,175 Q1025,220 1005,335 Q985,435 875,460 Q745,485 630,430 Q515,470 390,445 Q240,490 95,435 Z"
+              fill="rgba(20, 90, 120, 0.28)"
+            />
+
+            <!-- Galuga Main Island Landmass -->
+            <path
+              d="M115,420 Q95,355 145,295 Q195,225 275,215 Q345,140 465,138 Q575,90 695,135 Q815,125 905,185 Q990,235 975,330 Q955,415 860,440 Q745,460 630,405 Q515,445 395,425 Q250,465 115,420 Z"
+              fill="url(#landJungle)"
+              stroke="#538d62"
+              stroke-width="2.5"
+              filter="url(#coastGlow)"
+            />
+
+            <!-- Northern Snowfield Ridge (Sector 04) -->
+            <path
+              d="M365,155 Q450,125 535,142 Q565,185 505,212 Q420,218 355,185 Z"
+              fill="url(#landSnow)"
+              opacity="0.85"
+            />
+            <!-- Mountain Peaks -->
+            <polygon points="415,175 438,142 460,175" fill="#d8e6f2" opacity="0.7" />
+            <polygon points="455,182 482,138 508,182" fill="#e8f1f8" opacity="0.78" />
+
+            <!-- Waterfall River (Sector 02) -->
+            <path
+              d="M395,215 Q345,260 285,295 Q235,330 220,395"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="5"
+              stroke-linecap="round"
+              opacity="0.65"
+            />
+
+            <!-- Eastern Red Falcon Citadel & Volcanic Crater (Sector 09-10) -->
+            <path
+              d="M725,185 Q825,150 915,205 Q965,275 935,365 Q875,415 775,385 Q710,330 725,185 Z"
+              fill="url(#landVolcano)"
+              opacity="0.92"
+            />
+            <circle cx="885" cy="285" r="46" fill="url(#lavaCore)" />
+            <circle cx="885" cy="285" r="14" fill="#ff5e3a" stroke="#ffd166" stroke-width="2" />
+
+            <!-- Topographic Contour Details -->
+            <path d="M180,350 Q230,305 290,320 Q335,345 310,390 Q240,415 180,350 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+            <path d="M555,245 Q620,210 685,245 Q705,305 650,340 Q575,340 555,245 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+
+            <!-- Tactical Dotted Assault Route (Stage 01 -> Stage 10) -->
+            <path
+              d="M145,388 L235,315 L315,245 L445,175 L565,215 L635,148 L675,285 L765,365 L835,245 L885,285"
+              fill="none"
+              stroke="#ffd166"
+              stroke-width="3"
+              stroke-dasharray="7 7"
+              opacity="0.82"
+            />
+
+            <!-- Compass Rose -->
+            <g transform="translate(1035, 70)" stroke="#94a3b8" stroke-width="1.2" fill="none">
+              <circle cx="0" cy="0" r="22" opacity="0.5" />
+              <polygon points="0,-24 4,-6 -4,-6" fill="#ef4444" stroke="none" />
+              <polygon points="0,24 4,6 -4,6" fill="#94a3b8" stroke="none" />
+              <text x="-4" y="-28" fill="#ffd166" font-size="10" font-family="JetBrains Mono" stroke="none">N</text>
+            </g>
+
+            <!-- Map Legend -->
+            <text x="24" y="34" fill="#94a3b8" font-size="11" font-family="JetBrains Mono" letter-spacing="2">
+              GALUGA ARCHIPELAGO // 21.44°N 141.88°E
+            </text>
+            <text x="24" y="520" fill="#ffd166" font-size="11" font-family="JetBrains Mono" letter-spacing="1">
+              [CLICK ANY UNLOCKED SECTOR PIN TO VIEW BRIEFING &amp; DEPLOY]
+            </text>
+          </svg>
+
+          <!-- Overlay Layer populated by ui.js with 10 Stage Pins / Cards -->
+          <div id="sector-grid" class="sector-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. MISSION BRIEFING OVERLAY
+    ========================================================== -->
+    <section id="briefing-screen" class="screen overlay-screen">
+      <div class="tactical-panel briefing-modal">
+        <div class="briefing-header">
+          <span id="briefing-sector-code" class="sector-tag">SECTOR 01</span>
+          <span class="classified-tag">RED FALCON INTEL // PRIORITY ALPHA</span>
+        </div>
+
+        <h2 id="briefing-title" class="briefing-title">GALUGA JUNGLE DROP</h2>
+        <p id="briefing-subtitle" class="briefing-subtitle">PERIMETER INFILTRATION</p>
+
+        <div class="briefing-body">
+          <p id="briefing-text" class="briefing-text"></p>
+          <div class="briefing-meta-grid">
+            <div class="meta-box">
+              <span class="meta-label">PRIMARY OBJECTIVE</span>
+              <span id="briefing-objective" class="meta-value"></span>
+            </div>
+            <div class="meta-box meta-box-danger">
+              <span class="meta-label">HIGH-VALUE THREAT</span>
+              <span id="briefing-boss-name" class="meta-value"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-briefing-back" class="btn-ghost">BACK TO MAP</button>
+          <button id="btn-launch-mission" class="btn-primary">DEPLOY SQUAD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. LIVE TACTICAL HUD (Authentic Contra Military Steel-Plate)
+    ========================================================== -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <!-- P1 Unit Frame: Bill Rizer (Blue Bandana) -->
+        <div id="hud-p1" class="unit-frame unit-p1">
+          <div class="unit-portrait-col">
+            <!-- Bill Rizer SVG Portrait -->
+            <svg class="commando-portrait" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" fill="#0d1726" />
+              <!-- Shoulders / Olive Vest -->
+              <path d="M8,64 Q14,44 32,44 Q50,44 56,64 Z" fill="#2f4f36" />
+              <!-- Neck & Jaw -->
+              <rect x="25" y="34" width="14" height="14" fill="#d99b72" />
+              <path d="M20,22 Q20,42 32,43 Q44,42 44,22 Z" fill="#eab086" />
+              <!-- Hair -->
+              <path d="M18,22 Q18,8 32,8 Q46,8 46,22 L44,16 L20,16 Z" fill="#3b2618" />
+              <!-- Iconic Blue Bandana + Flowing Tails -->
+              <rect x="19" y="15" width="26" height="6" fill="#1d8cf8" />
+              <polygon points="19,17 6,12 10,20" fill="#1d8cf8" />
+              <polygon points="19,20 4,24 11,27" fill="#0f66c4" />
+              <!-- Eyes & Determined Brow -->
+              <rect x="24" y="25" width="5" height="2.5" fill="#1a120b" />
+              <rect x="35" y="25" width="5" height="2.5" fill="#1a120b" />
+              <rect x="28" y="35" width="8" height="2" fill="#8f5336" />
+            </svg>
+          </div>
+
+          <div class="unit-info-col">
+            <div class="unit-top-row">
+              <span id="p1-name" class="unit-name">BILL RIZER</span>
+              <span class="lives-medal">
+                <span class="falcon-medal p1-medal">★</span>
+                <span id="p1-lives" class="unit-lives">×3</span>
+              </span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">HP</span>
+              <div id="p1-hp-bar" class="stat-bar">
+                <div id="p1-hp-fill" class="stat-fill hp-fill" style="width: 100%"></div>
+              </div>
+              <span id="p1-hp-text" class="stat-val">100</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">SHD</span>
+              <div id="p1-shield-bar" class="stat-bar">
+                <div id="p1-shield-fill" class="stat-fill shield-fill" style="width: 100%"></div>
+              </div>
+              <span id="p1-shield-text" class="stat-val">50</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">OVR</span>
+              <div id="p1-overdrive-bar" class="stat-bar">
+                <div id="p1-overdrive-fill" class="stat-fill overdrive-fill" style="width: 0%"></div>
+              </div>
+              <span id="p1-overdrive-text" class="stat-val">0%</span>
+            </div>
+
+            <div class="unit-bottom-row">
+              <div id="p1-weapon-badge" class="weapon-badge">
+                <span id="p1-weapon-emblem" class="falcon-weapon-emblem">M</span>
+                <span id="p1-weapon-name">PULSE RIFLE</span>
+                <span id="p1-ammo" class="ammo-count">INF</span>
+              </div>
+              <span id="p1-downed-banner" class="downed-banner hidden">DOWNED — REVIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Sector Progress, Combo & Boss Bar -->
+        <div class="hud-center">
+          <div class="sector-status-bar">
+            <div class="sector-status-top">
+              <span id="hud-sector-label">STAGE 01 // GALUGA JUNGLE</span>
+              <span id="hud-score" class="hud-score">000000</span>
+            </div>
+            <div id="hud-progress-bar" class="sector-progress-track">
+              <div id="hud-progress-fill" class="sector-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="sector-status-bottom">
+              <span id="hud-objective-text">ADVANCE TO FORTRESS</span>
+              <div id="hud-combo" class="combo-badge hidden">
+                <span id="combo-count">0x</span>
+                <span id="combo-label">COMBO</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Boss Health Bar -->
+          <div id="boss-hud" class="boss-hud hidden">
+            <div class="boss-header">
+              <span id="boss-name" class="boss-name">IRON BASTION</span>
+              <span id="boss-title" class="boss-title">DEFENSE WALL</span>
+              <span id="boss-hp-text" class="boss-hp-text">100%</span>
+            </div>
+            <div id="boss-hp-bar" class="boss-hp-track">
+              <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P2 Unit Frame: Lance Bean (Red Bandana) -->
+        <div id="hud-p2" class="unit-frame unit-p2">
+          <div class="unit-portrait-col">
+            <!-- Lance Bean SVG Portrait -->
+            <svg class="commando-portrait" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" fill="#1b1113" />
+              <!-- Shoulders / Tactical Jacket -->
+              <path d="M8,64 Q14,44 32,44 Q50,44 56,64 Z" fill="#3a2f2a" />
+              <!-- Neck & Jaw -->
+              <rect x="25" y="34" width="14" height="14" fill="#d99b72" />
+              <path d="M20,22 Q20,42 32,43 Q44,42 44,22 Z" fill="#eab086" />
+              <!-- Dark Hair -->
+              <path d="M18,22 Q18,8 32,8 Q46,8 46,22 L44,16 L20,16 Z" fill="#1a1412" />
+              <!-- Iconic Red Bandana + Flowing Tails -->
+              <rect x="19" y="15" width="26" height="6" fill="#ef233c" />
+              <polygon points="45,17 58,12 54,20" fill="#ef233c" />
+              <polygon points="45,20 60,24 53,27" fill="#b91c1c" />
+              <!-- Eyes & Determined Brow -->
+              <rect x="24" y="25" width="5" height="2.5" fill="#1a120b" />
+              <rect x="35" y="25" width="5" height="2.5" fill="#1a120b" />
+              <rect x="28" y="35" width="8" height="2" fill="#8f5336" />
+            </svg>
+          </div>
+
+          <div class="unit-info-col">
+            <div class="unit-top-row">
+              <span id="p2-name" class="unit-name">LANCE BEAN</span>
+              <span class="lives-medal">
+                <span class="falcon-medal p2-medal">★</span>
+                <span id="p2-lives" class="unit-lives">×3</span>
+              </span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">HP</span>
+              <div id="p2-hp-bar" class="stat-bar">
+                <div id="p2-hp-fill" class="stat-fill hp-fill" style="width: 100%"></div>
+              </div>
+              <span id="p2-hp-text" class="stat-val">100</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">SHD</span>
+              <div id="p2-shield-bar" class="stat-bar">
+                <div id="p2-shield-fill" class="stat-fill shield-fill" style="width: 100%"></div>
+              </div>
+              <span id="p2-shield-text" class="stat-val">50</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="stat-label">OVR</span>
+              <div id="p2-overdrive-bar" class="stat-bar">
+                <div id="p2-overdrive-fill" class="stat-fill overdrive-fill" style="width: 0%"></div>
+              </div>
+              <span id="p2-overdrive-text" class="stat-val">0%</span>
+            </div>
+
+            <div class="unit-bottom-row">
+              <div id="p2-weapon-badge" class="weapon-badge">
+                <span id="p2-weapon-emblem" class="falcon-weapon-emblem">M</span>
+                <span id="p2-weapon-name">PULSE RIFLE</span>
+                <span id="p2-ammo" class="ammo-count">INF</span>
+              </div>
+              <span id="p2-downed-banner" class="downed-banner hidden">DOWNED — REVIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls Hint Bar -->
+      <div id="hud-controls-hint" class="hud-bottom-bar">
+        <div class="hint-group">
+          <span class="p1-tag">P1 BILL</span>
+          <span>WASD Move/Crouch · Space Jump · F/LMB Fire · G/Shift Dash · Q/RMB Overdrive</span>
+        </div>
+        <div class="hint-group">
+          <span class="p2-tag">P2 LANCE</span>
+          <span>Arrows Move/Crouch · Enter Jump · K// Fire · L/. Dash · ;/' Overdrive</span>
+        </div>
+        <button id="btn-hud-pause" class="btn-pause-hud">[ESC] PAUSE</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         5. PAUSE / SETTINGS MODAL
+    ========================================================== -->
+    <section id="pause-screen" class="screen overlay-screen">
+      <div class="tactical-panel settings-modal">
+        <div class="panel-header">
+          <div>
+            <span class="panel-kicker">SYSTEM CONFIGURATION</span>
+            <h2>TACTICAL PAUSE &amp; SETTINGS</h2>
+          </div>
+          <button id="btn-resume" class="btn-primary btn-sm">RESUME</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3 class="section-label">COMBAT PARAMETERS</h3>
+
+            <div class="setting-item">
+              <span class="setting-name">DIFFICULTY</span>
+              <div id="difficulty-selector" class="segmented-group">
+                <button id="diff-recruit" class="seg-btn" data-difficulty="recruit">RECRUIT</button>
+                <button id="diff-vanguard" class="seg-btn active" data-difficulty="vanguard">VANGUARD</button>
+                <button id="diff-legend" class="seg-btn" data-difficulty="legend">LEGEND</button>
+              </div>
+            </div>
+
+            <div class="setting-item setting-row">
+              <span class="setting-name">SMART AUTO-AIM ASSIST</span>
+              <label class="switch">
+                <input id="toggle-auto-aim" type="checkbox" checked />
+                <span class="slider-round"></span>
+              </label>
+            </div>
+
+            <h3 class="section-label" style="margin-top: 18px;">AUDIO SYNTHESIS</h3>
+
+            <div class="setting-item setting-row">
+              <span class="setting-name">MUSIC VOLUME</span>
+              <input id="slider-music-vol" type="range" min="0" max="100" value="65" />
+            </div>
+
+            <div class="setting-item setting-row">
+              <span class="setting-name">SFX VOLUME</span>
+              <input id="slider-sfx-vol" type="range" min="0" max="100" value="80" />
+            </div>
+
+            <div class="setting-item setting-row">
+              <span class="setting-name">MUTE ALL AUDIO</span>
+              <label class="switch">
+                <input id="toggle-mute" type="checkbox" />
+                <span class="slider-round"></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="controls-guide" class="settings-section controls-guide">
+            <h3 class="section-label">CONTROL SCHEME</h3>
+
+            <div class="control-block p1-block">
+              <h4>PLAYER 1 (BILL RIZER)</h4>
+              <ul>
+                <li><span>Move / Aim / Prone (S)</span><span>W A S D (or Mouse Aim)</span></li>
+                <li><span>Jump (Somersault)</span><span>Space / W</span></li>
+                <li><span>Fire Weapon</span><span>F / Left Click</span></li>
+                <li><span>Tactical Dash</span><span>G / Left Shift</span></li>
+                <li><span>Overdrive Burst</span><span>Q / Right Click</span></li>
+              </ul>
+            </div>
+
+            <div class="control-block p2-block">
+              <h4>PLAYER 2 (LANCE BEAN)</h4>
+              <ul>
+                <li><span>Move / Aim / Prone (Down)</span><span>Arrow Keys</span></li>
+                <li><span>Jump (Somersault)</span><span>Up Arrow / Enter</span></li>
+                <li><span>Fire Weapon</span><span>K / Slash (/)</span></li>
+                <li><span>Tactical Dash</span><span>L / Period (.)</span></li>
+                <li><span>Overdrive Burst</span><span>Semicolon (;) / Quote (')</span></li>
+              </ul>
+            </div>
+
+            <div class="control-block gp-block">
+              <h4>GAMEPAD (AUTO-DETECT)</h4>
+              <p>Left Stick: Move/Aim/Prone · A/Cross: Jump · X/RT: Fire · B/LB: Dash · Y/RB: Overdrive</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-quit-to-menu" class="btn-ghost">MAIN MENU</button>
+          <button id="btn-quit-to-map" class="btn-outline">ISLAND MAP</button>
+          <button id="btn-restart-sector" class="btn-secondary">RESTART STAGE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. LEVEL CLEAR OVERLAY
+    ========================================================== -->
+    <section id="level-clear-screen" class="screen overlay-screen">
+      <div class="tactical-panel result-modal">
+        <div class="result-badge success">STAGE SECURED</div>
+        <h2 id="clear-sector-title" class="result-title">STAGE 01 CLEARED</h2>
+
+        <div id="clear-stats" class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-card-label">CLEAR TIME</span>
+            <span id="clear-time" class="stat-card-value">00:00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">HOSTILES ELIMINATED</span>
+            <span id="clear-kills" class="stat-card-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">MAX COMBO</span>
+            <span id="clear-combo" class="stat-card-value">0x</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">TOTAL SCORE</span>
+            <span id="clear-score" class="stat-card-value">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-clear-map" class="btn-ghost">ISLAND MAP</button>
+          <button id="btn-next-sector" class="btn-primary">NEXT STAGE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. VICTORY ESCAPE OVERLAY (STAGE 10 COMPLETE)
+    ========================================================== -->
+    <section id="victory-screen" class="screen overlay-screen">
+      <div class="tactical-panel result-modal victory-modal">
+        <div class="result-badge victory">OPERATION GALUGA COMPLETE</div>
+        <h2 class="result-title">RED FALCON OVERMIND DESTROYED</h2>
+        <p class="result-subtitle">
+          Galuga Archipelago neutralized. Extraction chopper cleared the blast zone.
+        </p>
+
+        <div id="victory-stats" class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-card-label">FINAL SCORE</span>
+            <span id="victory-score" class="stat-card-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-label">TOTAL KILLS</span>
+            <span id="victory-kills" class="stat-card-value">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-victory-map" class="btn-outline">GALUGA ISLAND MAP</button>
+          <button id="btn-victory-menu" class="btn-primary">RETURN TO BASE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. GAME OVER OVERLAY
+    ========================================================== -->
+    <section id="gameover-screen" class="screen overlay-screen">
+      <div class="tactical-panel result-modal gameover-modal">
+        <div class="result-badge danger">SIGNAL LOST // SQUAD DOWN</div>
+        <h2 class="result-title">MISSION FAILED</h2>
+        <p id="gameover-sector" class="result-subtitle">STAGE 01 — GALUGA JUNGLE DROP</p>
+
+        <div class="stats-grid single">
+          <div class="stat-card">
+            <span class="stat-card-label">FINAL SCORE</span>
+            <span id="gameover-score" class="stat-card-value">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-gameover-menu" class="btn-ghost">MAIN MENU</button>
+          <button id="btn-retry-sector" class="btn-primary">RETRY STAGE</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
