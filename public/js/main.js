@@ -41,8 +41,8 @@ class InputManager {
 
       this.keys.add(e.code);
 
-      // If P1 uses WASD aim keys, yield mouse aim until mouse moves again
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+      // If P1 uses keyboard aim keys, yield mouse aim until mouse moves again
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.code)) {
         if (performance.now() - this.mouse.lastMoveTime > 250) {
           this.mouse.active = false;
         }
@@ -129,16 +129,18 @@ class InputManager {
   getInputs() {
     const k = this.keys;
 
-    // P1 Keyboard + Mouse
+    const singleLocalHuman = this.engine.mode !== 'local';
+
+    // P1 Keyboard + Mouse (also accepts Arrow Keys in Solo+AI and Online modes)
     let p1 = {
-      left: k.has('KeyA'),
-      right: k.has('KeyD'),
-      up: k.has('KeyW'),
-      down: k.has('KeyS'),
-      jump: k.has('Space') || k.has('KeyW'),
-      shoot: k.has('KeyF') || this.mouse.left,
-      dash: k.has('KeyG') || k.has('ShiftLeft'),
-      overdrive: k.has('KeyQ') || this.mouse.right,
+      left: k.has('KeyA') || (singleLocalHuman && k.has('ArrowLeft')),
+      right: k.has('KeyD') || (singleLocalHuman && k.has('ArrowRight')),
+      up: k.has('KeyW') || (singleLocalHuman && k.has('ArrowUp')),
+      down: k.has('KeyS') || (singleLocalHuman && k.has('ArrowDown')),
+      jump: k.has('Space') || k.has('KeyW') || (singleLocalHuman && (k.has('ArrowUp') || k.has('Enter'))),
+      shoot: k.has('KeyF') || this.mouse.left || (singleLocalHuman && (k.has('KeyK') || k.has('Slash'))),
+      dash: k.has('KeyG') || k.has('ShiftLeft') || (singleLocalHuman && (k.has('ShiftRight') || k.has('KeyL'))),
+      overdrive: k.has('KeyQ') || this.mouse.right || (singleLocalHuman && k.has('Semicolon')),
       mouseAimActive: this.mouse.active && (this.mouse.left || performance.now() - this.mouse.lastMoveTime < 2500),
     };
 

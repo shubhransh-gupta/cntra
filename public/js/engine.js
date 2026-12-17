@@ -24,6 +24,14 @@ function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
 }
 
+function circleRectHit(cx, cy, r, rx, ry, rw, rh) {
+  const closestX = clamp(cx, rx, rx + rw);
+  const closestY = clamp(cy, ry, ry + rh);
+  const dx = cx - closestX;
+  const dy = cy - closestY;
+  return dx * dx + dy * dy <= r * r;
+}
+
 function makePatternCanvas(w, h, drawFn) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -491,6 +499,43 @@ export class GameEngine {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const proj = this.projectiles[i];
       proj.update(dt, this.enemies, this.boss, this.players, this.particles);
+
+      // Projectile collision resolution
+      if (proj.alive) {
+        if (proj.owner === 'player') {
+          const attacker = this.players.find((p) => p.id === proj.ownerId) || this.players[0];
+          for (const e of this.enemies) {
+            if (!e.alive || proj.hitSet.has(e)) continue;
+            if (circleRectHit(proj.x, proj.y, proj.radius, e.x, e.y, e.w, e.h)) {
+              e.takeDamage(proj.damage, this.particles, this.floatingTexts, attacker);
+              proj.hitSet.add(e);
+              if (!proj.piercing) {
+                proj.alive = false;
+                break;
+              }
+            }
+          }
+          if (proj.alive && this.boss && this.boss.alive && this.boss.active && !proj.hitSet.has(this.boss)) {
+            if (circleRectHit(proj.x, proj.y, proj.radius, this.boss.x, this.boss.y, this.boss.w, this.boss.h)) {
+              this.boss.takeDamage(proj.damage, this.particles, this.floatingTexts, attacker);
+              proj.hitSet.add(this.boss);
+              if (!proj.piercing) {
+                proj.alive = false;
+              }
+            }
+          }
+        } else if (proj.owner === 'enemy') {
+          for (const p of this.players) {
+            if (!p || p.downed || p.lives <= 0 || p.invulnTimer > 0 || p.dashTimer > 0) continue;
+            if (circleRectHit(proj.x, proj.y, proj.radius, p.x, p.y, p.w, p.h)) {
+              p.takeDamage(proj.damage, this.particles, this.floatingTexts);
+              proj.alive = false;
+              break;
+            }
+          }
+        }
+      }
+
       if (
         !proj.alive ||
         proj.x < this.camera.x - 160 ||

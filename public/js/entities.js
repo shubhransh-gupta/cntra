@@ -1259,51 +1259,150 @@ export class Player {
     ctx.rotate(angle);
     if (Math.cos(angle) < 0) ctx.scale(1, -1);
 
-    // Muscular forearm gripping rifle
+    // Rear upper arm & muscular forearm gripping stock/handguard
     ctx.fillStyle = this.skinColor;
-    ctx.fillRect(0, 0, 12, 5);
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(-2, -1, 14, 5, 2);
+    ctx.fill();
+    ctx.stroke();
 
-    // Assault rifle stock, receiver, magazine, barrel
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-5, -3, 24, 6);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(18, -2, 11, 3.5); // barrel
+    // Rifle stock (tactical polymer)
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-10, -2);
+    ctx.lineTo(-2, -3);
+    ctx.lineTo(-2, 4);
+    ctx.lineTo(-10, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Receiver + upper rail
     ctx.fillStyle = '#334155';
-    ctx.fillRect(7, 2, 5, 8); // curved mag
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(-7, -2, 6, 6); // stock
+    ctx.fillRect(-2, -4, 20, 7);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(0, -4, 16, 2);
+
+    // Curved magazine
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(7, 3);
+    ctx.lineTo(12, 3);
+    ctx.lineTo(14, 11);
+    ctx.lineTo(9, 11);
+    ctx.closePath();
+    ctx.fill();
+
+    // Handguard & heavy barrel + muzzle brake
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(18, -3, 8, 5);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(26, -2, 10, 3);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(34, -3, 4, 5);
 
     if (this.muzzleFlash > 0) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
-      ctx.moveTo(30, 0);
-      ctx.lineTo(39, -5);
-      ctx.lineTo(35, 0);
-      ctx.lineTo(42, 0);
-      ctx.lineTo(35, 2);
-      ctx.lineTo(38, 6);
+      ctx.moveTo(38, -1);
+      ctx.lineTo(52, -7);
+      ctx.lineTo(46, -1);
+      ctx.lineTo(56, 0);
+      ctx.lineTo(46, 2);
+      ctx.lineTo(50, 7);
       ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(41, 0, 3.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
   _drawBandanaTail(ctx, headX, headY, t) {
-    const wave1 = Math.sin(t * 10) * 3.5;
-    const wave2 = Math.cos(t * 12) * 4.5;
-    ctx.strokeStyle = this.bandanaColor;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = 'round';
+    const wave1 = Math.sin(t * 12) * 3.5;
+    const wave2 = Math.cos(t * 14) * 5;
+    ctx.save();
+    ctx.fillStyle = this.bandanaColor;
     ctx.beginPath();
-    ctx.moveTo(headX - this.facing * 5, headY + 4);
-    ctx.quadraticCurveTo(
-      headX - this.facing * 14,
-      headY + 3 + wave1,
-      headX - this.facing * 22,
-      headY + 6 + wave2
-    );
+    ctx.moveTo(headX - this.facing * 6, headY + 2);
+    ctx.quadraticCurveTo(headX - this.facing * 15, headY + wave1, headX - this.facing * 25, headY + 4 + wave2);
+    ctx.lineTo(headX - this.facing * 23, headY + 8 + wave2);
+    ctx.quadraticCurveTo(headX - this.facing * 14, headY + 4 + wave1, headX - this.facing * 6, headY + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawLeg(ctx, hipX, hipY, kneeX, kneeY, footX, footY, dark, hitTint) {
+    const pant = hitTint ? '#ffffff' : dark ? '#1f2d24' : this.pantsColor;
+    const boot = hitTint ? '#ffffff' : dark ? '#0f172a' : '#1c1917';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Thigh + shin with dark outline
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(footX, footY);
     ctx.stroke();
+
+    ctx.strokeStyle = pant;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(footX, footY);
+    ctx.stroke();
+
+    // Knee pad
+    ctx.fillStyle = dark ? '#334155' : '#475569';
+    ctx.fillRect(kneeX - 3, kneeY - 3, 6, 5);
+
+    // Combat boot
+    ctx.fillStyle = boot;
+    ctx.beginPath();
+    ctx.roundRect(footX - 4, footY - 3, 10, 6, 1.5);
+    ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(footX - 3, footY + 1, 9, 2);
+  }
+
+  _drawCommandoHead(ctx, headX, headY, hitTint) {
+    // Angular jaw/neck
+    ctx.fillStyle = hitTint ? '#ffffff' : this.skinColor;
+    ctx.fillRect(headX - 3, headY + 9, 6, 5);
+    ctx.beginPath();
+    ctx.moveTo(headX - 6, headY + 1);
+    ctx.lineTo(headX + 6, headY + 1);
+    ctx.lineTo(headX + 6 * this.facing, headY + 9);
+    ctx.lineTo(headX + 1 * this.facing, headY + 12);
+    ctx.lineTo(headX - 6 * this.facing, headY + 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath();
+    ctx.moveTo(headX - 7, headY + 2);
+    ctx.lineTo(headX - 6, headY - 3);
+    ctx.lineTo(headX + 2, headY - 4);
+    ctx.lineTo(headX + 7, headY + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Iconic Bandana
+    ctx.fillStyle = this.bandanaColor;
+    ctx.fillRect(headX - 7, headY, 14, 4);
+
+    // Brow & eye
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(headX + this.facing * 2, headY + 5, 3.5, 2);
   }
 
   _drawBody(ctx) {
@@ -1350,9 +1449,9 @@ export class Player {
     // Shield aura
     if (this.shield > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.12 + (this.shield / this.maxShield) * 0.14;
+      ctx.globalAlpha = 0.1 + (this.shield / this.maxShield) * 0.12;
       ctx.strokeStyle = this.color;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(cx, cy, 24, this.crouching ? 18 : 30, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -1363,35 +1462,32 @@ export class Player {
     if (this.overdrive >= 100 || this.overdriveFlash > 0) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha = 0.3;
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 28, 34, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, 26, 32, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Mid-air Tucked Somersault Spin!
+    // Mid-air Tucked Commando Somersault Spin (authentic Contra flip, not a ball!)
     if (!this.grounded && this.dashTimer <= 0) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(this.spinAngle);
 
-      // Tucked ball silhouette
-      ctx.fillStyle = hitTint ? '#ffffff' : this.pantsColor;
+      // Tucked torso
+      ctx.fillStyle = hitTint ? '#ffffff' : '#1f2937';
       ctx.beginPath();
-      ctx.arc(0, 2, 13, 0, Math.PI * 2);
+      ctx.roundRect(-8, -10, 16, 15, 3);
       ctx.fill();
 
-      ctx.fillStyle = hitTint ? '#ffffff' : this.skinColor;
-      ctx.beginPath();
-      ctx.arc(4 * this.facing, -8, 7, 0, Math.PI * 2);
-      ctx.fill();
+      // Tucked legs & boots
+      this._drawLeg(ctx, -2, 3, 8 * this.facing, 6, 2 * this.facing, 13, false, hitTint);
 
-      // Spinning bandana
-      ctx.fillStyle = this.bandanaColor;
-      ctx.fillRect(-3, -13, 14, 4);
+      // Head + bandana
+      this._drawCommandoHead(ctx, 2 * this.facing, -16, hitTint);
       ctx.restore();
 
       this._drawRifle(ctx, cx, cy, this.aimAngle);
@@ -1399,31 +1495,23 @@ export class Player {
       return;
     }
 
-    // Prone / Crouch Pose!
+    // Prone / Crouch Pose
     if (this.crouching) {
       const groundY = this.y + this.h;
-      // Prone legs & boots
-      ctx.fillStyle = hitTint ? '#ffffff' : this.pantsColor;
-      ctx.fillRect(cx - this.facing * 20, groundY - 12, 22, 10);
-      ctx.fillStyle = '#1c1917';
-      ctx.fillRect(cx - this.facing * 24, groundY - 11, 7, 10);
+      this._drawLeg(ctx, cx - this.facing * 2, groundY - 8, cx - this.facing * 12, groundY - 12, cx - this.facing * 22, groundY - 6, false, hitTint);
 
-      // Prone torso & tactical vest
-      ctx.fillStyle = hitTint ? '#ffffff' : '#1f2937';
-      ctx.fillRect(cx - 6, groundY - 16, 18, 12);
-
-      // Head & flowing bandana
-      const headX = cx + this.facing * 10;
-      const headY = groundY - 22;
-      this._drawBandanaTail(ctx, headX, headY, now);
-      ctx.fillStyle = hitTint ? '#ffffff' : this.skinColor;
+      // Prone armored torso
+      ctx.fillStyle = hitTint ? '#ffffff' : '#1e293b';
       ctx.beginPath();
-      ctx.arc(headX, headY + 5, 6.5, 0, Math.PI * 2);
+      ctx.roundRect(cx - 7, groundY - 17, 19, 11, 2);
       ctx.fill();
-      ctx.fillStyle = '#292524';
-      ctx.fillRect(headX - 6, headY - 2, 12, 5);
-      ctx.fillStyle = this.bandanaColor;
-      ctx.fillRect(headX - 6.5, headY + 1, 13, 3.5);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(cx - 6, groundY - 9, 16, 3);
+
+      const headX = cx + this.facing * 11;
+      const headY = groundY - 24;
+      this._drawBandanaTail(ctx, headX, headY, now);
+      this._drawCommandoHead(ctx, headX, headY, hitTint);
 
       this._drawRifle(ctx, cx + this.facing * 6, groundY - 12, this.aimAngle);
       ctx.restore();
@@ -1431,62 +1519,80 @@ export class Player {
     }
 
     // Standing / Running Commando (Bill & Lance)
-    const legSwing = Math.sin(this.walkCycle) * 8;
+    const speedRatio = Math.min(1, Math.abs(this.vx) / 260);
+    const phase = this.walkCycle;
+    const stride = Math.sin(phase) * 11 * speedRatio;
+    const liftA = Math.max(0, -Math.cos(phase)) * 5 * speedRatio;
+    const liftB = Math.max(0, Math.cos(phase)) * 5 * speedRatio;
+    const bob = Math.abs(Math.sin(phase)) * 2.5 * speedRatio;
 
-    // Legs (Olive/Tactical Camo Pants)
-    ctx.strokeStyle = hitTint ? '#ffffff' : this.pantsColor;
-    ctx.lineWidth = 7.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - 4, this.y + 32);
-    ctx.lineTo(cx - 5 - legSwing, this.y + this.h - 4);
-    ctx.moveTo(cx + 4, this.y + 32);
-    ctx.lineTo(cx + 5 + legSwing, this.y + this.h - 4);
-    ctx.stroke();
+    const hipY = this.y + 30 + bob;
+    const footY = this.y + this.h - 3;
 
-    // Heavy Combat Boots
-    ctx.fillStyle = '#1c1917';
-    ctx.fillRect(cx - 9 - legSwing, this.y + this.h - 6, 8, 6);
-    ctx.fillRect(cx + 2 + legSwing, this.y + this.h - 6, 8, 6);
+    // Back leg (darker for depth)
+    this._drawLeg(
+      ctx,
+      cx - this.facing * 2,
+      hipY,
+      cx - stride * 0.6 + this.facing * 4,
+      hipY + 10 - liftB * 0.5,
+      cx - stride,
+      footY - liftB,
+      true,
+      hitTint
+    );
 
-    // Muscular Torso & Tactical Tank/Vest
+    // Front leg
+    this._drawLeg(
+      ctx,
+      cx + this.facing * 2,
+      hipY,
+      cx + stride * 0.6 + this.facing * 4,
+      hipY + 10 - liftA * 0.5,
+      cx + stride,
+      footY - liftA,
+      false,
+      hitTint
+    );
+
+    // V-tapered muscular torso & tactical vest
+    const torsoY = this.y + 13 + bob;
     ctx.fillStyle = hitTint ? '#ffffff' : this.skinColor;
     ctx.beginPath();
-    ctx.roundRect(this.x + 6, this.y + 14, this.w - 12, 20, 4);
+    ctx.moveTo(cx - 10, torsoY);
+    ctx.lineTo(cx + 10, torsoY);
+    ctx.lineTo(cx + 7, torsoY + 18);
+    ctx.lineTo(cx - 7, torsoY + 18);
+    ctx.closePath();
     ctx.fill();
 
-    // Combat Vest / Ammo Belt
-    ctx.fillStyle = hitTint ? '#ffffff' : '#1f2937';
-    ctx.fillRect(this.x + 7, this.y + 15, this.w - 14, 15);
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(this.x + 6, this.y + 29, this.w - 12, 4);
-
-    // Head + Hair + Flowing Bandana
-    const headX = cx;
-    const headY = this.y + 2;
-    this._drawBandanaTail(ctx, headX, headY, now + Math.abs(this.vx) * 0.01);
-
-    ctx.fillStyle = hitTint ? '#ffffff' : this.skinColor;
+    // Tactical Kevlar Vest & Ammo Belt
+    ctx.fillStyle = hitTint ? '#ffffff' : '#1e293b';
     ctx.beginPath();
-    ctx.arc(headX, headY + 7, 7.5, 0, Math.PI * 2);
+    ctx.moveTo(cx - 8, torsoY + 1);
+    ctx.lineTo(cx + 8, torsoY + 1);
+    ctx.lineTo(cx + 7, torsoY + 15);
+    ctx.lineTo(cx - 7, torsoY + 15);
+    ctx.closePath();
     ctx.fill();
 
-    // Spiky Commando Hair
-    ctx.fillStyle = '#292524';
-    ctx.beginPath();
-    ctx.arc(headX, headY + 4, 7.5, Math.PI, 0);
-    ctx.fill();
+    // Vest straps & brass belt buckle
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(cx - 6, torsoY + 1, 3, 14);
+    ctx.fillRect(cx + 3, torsoY + 1, 3, 14);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(cx - 8, torsoY + 15, 16, 4);
+    ctx.fillStyle = '#f5b700';
+    ctx.fillRect(cx - 2, torsoY + 15, 4, 4);
 
-    // Iconic Bandana
-    ctx.fillStyle = this.bandanaColor;
-    ctx.fillRect(headX - 8, headY + 3, 16, 4);
-
-    // Eyes
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(headX + this.facing * 3, headY + 8, 2.5, 2);
+    // Head + Flowing Bandana
+    const headX = cx + this.facing * 1;
+    const headY = this.y + 2 + bob;
+    this._drawBandanaTail(ctx, headX, headY, now + Math.abs(this.vx) * 0.015);
+    this._drawCommandoHead(ctx, headX, headY, hitTint);
 
     // Assault Rifle & Muscular Arm
-    this._drawRifle(ctx, cx, this.y + 20, this.aimAngle);
+    this._drawRifle(ctx, cx + this.facing * 2, torsoY + 7, this.aimAngle);
 
     // Subtle P1 / P2 indicator above head
     ctx.fillStyle = this.color;
